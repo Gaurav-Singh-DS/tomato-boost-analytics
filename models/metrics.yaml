@@ -1,0 +1,51 @@
+version: 1
+timezone: Asia/Kolkata
+week: Monday-Sunday; week 1 starts 2026-04-06
+currency: INR
+metrics:
+  gmv:
+    expression: SUM(gmv)
+    source: fact_order
+    definition: Delivered item basket value before discounts; excludes delivery fees and unsuccessful attempts.
+  orders:
+    expression: SUM(status='delivered')
+    source: fact_order
+  order_attempts:
+    expression: COUNT(*)
+    source: fact_order
+  aov:
+    expression: SUM(gmv)*1.0/NULLIF(SUM(status='delivered'),0)
+    source: fact_order
+  spend:
+    expression: SUM(spend)
+    source: ads_week
+  clicks:
+    expression: SUM(clicks)
+    source: ads_week
+  impressions:
+    expression: SUM(impressions)
+    source: ads_week
+  ctr:
+    expression: SUM(clicks)*1.0/NULLIF(SUM(impressions),0)
+    source: ads_week
+  conversion_rate:
+    expression: SUM(converting_clicks)*1.0/NULLIF(SUM(clicks),0)
+    source: ads_week
+  roas:
+    expression: SUM(attributed_gmv)*1.0/NULLIF(SUM(spend),0)
+    source: ads_week
+  attributed_orders:
+    expression: SUM(attributed_orders)
+    source: ads_week
+  attributed_gmv:
+    expression: SUM(attributed_gmv)
+    source: ads_week
+  cancellation_rate:
+    expression: SUM(status='cancelled')*1.0/COUNT(*)
+    source: fact_order
+  payment_failure_rate:
+    expression: SUM(status='payment_failed')*1.0/COUNT(*)
+    source: fact_order
+  incremental_roas:
+    definition: Rollout intention-to-treat incremental delivered item GMV divided by early-city spend in the eight-week comparison window.
+attribution: Most recent click from same nonempty customer and restaurant within seven days before delivery-order timestamp; one click per order.

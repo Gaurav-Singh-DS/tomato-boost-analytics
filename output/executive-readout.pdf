@@ -1,0 +1,131 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3569 >>
+stream
+0.03 0.47 0.35 rg 0 825 595 17 re f
+BT /F2 10 Tf 0.03 0.47 0.35 rg 42 790 Td (01 / BOOST ECONOMICS) Tj ET
+BT /F2 26 Tf 0.09 0.22 0.18 rg 42 754 Td (Attribution overstates growth) Tj ET
+BT /F1 11 Tf 0.34 0.43 0.39 rg 42 731 Td (Nine cities | 26 study weeks | INR, delivered item GMV) Tj ET
+0.91 0.95 0.92 rg 42 637 163 72 re f
+BT /F2 9 Tf 0.03 0.47 0.35 rg 51 685 Td (SALES ROAS) Tj ET
+BT /F2 28 Tf 0.09 0.22 0.18 rg 51 651 Td (3.79x) Tj ET
+0.91 0.95 0.92 rg 216 637 163 72 re f
+BT /F2 9 Tf 0.03 0.47 0.35 rg 225 685 Td (INCREMENTAL ROAS) Tj ET
+BT /F2 28 Tf 0.09 0.22 0.18 rg 225 651 Td (0.48x) Tj ET
+0.91 0.95 0.92 rg 390 637 163 72 re f
+BT /F2 9 Tf 0.03 0.47 0.35 rg 399 685 Td (INCREMENTAL ORDERS) Tj ET
+BT /F2 28 Tf 0.09 0.22 0.18 rg 399 651 Td (1,891) Tj ET
+BT /F2 15 Tf 0.09 0.22 0.18 rg 42 608 Td (What the rollout tells us) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 589 Td (Boost generated INR 7.77m in charges on 804,876 clicks. Last-touch, seven-day) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 574 Td (attribution assigns INR 29.44m in delivered item GMV to ads. The observed sales ROAS) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 559 Td (exceeds the 3x claim under this contract.) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 534 Td (For incremental impact, compare the four June-launch cities with five July-launch) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 519 Td (cities over weeks 9-16, using weeks 1-8 as baseline. Estimated additional delivered) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 504 Td (orders: 1,891; GMV: INR 922k on INR 1.91m spend.) Tj ET
+BT /F2 11 Tf 0.09 0.22 0.18 rg 42 474 Td (Attributed vs. incremental ROAS in the same rollout window) Tj ET
+BT /F1 10 Tf 0.09 0.22 0.18 rg 42 454 Td (Attributed \(last click\)) Tj ET
+0.03 0.47 0.35 rg 208 449 254.8 14 re f
+BT /F2 10 Tf 0.09 0.22 0.18 rg 469.8 451 Td (3.64x) Tj ET
+BT /F1 10 Tf 0.09 0.22 0.18 rg 42 429 Td (Incremental \(rollout\)) Tj ET
+0.91 0.43 0.25 rg 208 424 33.6 14 re f
+BT /F2 10 Tf 0.09 0.22 0.18 rg 248.6 426 Td (0.48x) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 394 Td (95% conservative city-level interval: incremental ROAS -0.59x to 1.56x; orders -995) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 379 Td (to 4,778. Pre-period placebo p=.47 for GMV; rollout permutation p=.25. Nine cities) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 364 Td (imply low precision. Selection into adoption and city shocks limit inference.) Tj ET
+BT /F2 15 Tf 0.09 0.22 0.18 rg 42 331 Td (Pricing and targeting decisions) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 311 Td (Keep Boost available but replace the blanket 3x promise with attributed and) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 296 Td (incremental measures. Pilot lower CPC bids and caps where marginal returns look) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 281 Td (weak; randomise budget or eligibility at restaurant level within cities. Measure) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 266 Td (incremental delivered GMV and restaurant contribution margin before raising prices.) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 242 Td (Target experiments toward under-discovered restaurants, with holdouts for existing) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 227 Td (high-organic-demand restaurants. Use incremental return and retention as the) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 212 Td (decision criteria. The current data do not identify restaurant-level causal ROI.) Tj ET
+0.82 0.87 0.83 rg 42 43 511 1 re f
+BT /F1 9 Tf 0.34 0.43 0.39 rg 42 26 Td (TOMATO BOOST  |  6 APR - 4 OCT 2026  |  Executive readout) Tj ET
+BT /F1 9 Tf 0.34 0.43 0.39 rg 530 26 Td (1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 3673 >>
+stream
+0.03 0.47 0.35 rg 0 825 595 17 re f
+BT /F2 10 Tf 0.03 0.47 0.35 rg 42 790 Td (02 / INCIDENT & ACTIONS) Tj ET
+BT /F2 26 Tf 0.09 0.22 0.18 rg 42 754 Td (Kolkata's checkout failure) Tj ET
+BT /F1 11 Tf 0.34 0.43 0.39 rg 42 731 Td (Week 21 | 24-30 August 2026) Tj ET
+0.91 0.95 0.92 rg 42 637 163 72 re f
+BT /F2 9 Tf 0.03 0.47 0.35 rg 51 685 Td (GMV DECLINE) Tj ET
+BT /F2 25 Tf 0.09 0.22 0.18 rg 51 651 Td (20.9%) Tj ET
+0.91 0.95 0.92 rg 216 637 163 72 re f
+BT /F2 9 Tf 0.03 0.47 0.35 rg 225 685 Td (GMV LOST) Tj ET
+BT /F2 25 Tf 0.09 0.22 0.18 rg 225 651 Td (INR 396k) Tj ET
+0.91 0.95 0.92 rg 390 637 163 72 re f
+BT /F2 9 Tf 0.03 0.47 0.35 rg 399 685 Td (UPI 7.4.0 FAILURES) Tj ET
+BT /F2 25 Tf 0.09 0.22 0.18 rg 399 651 Td (64.5%) Tj ET
+BT /F2 15 Tf 0.09 0.22 0.18 rg 42 608 Td (Week 20 to week 21 GMV bridge) Tj ET
+BT /F1 10 Tf 0.09 0.22 0.18 rg 42 585 Td (Traffic) Tj ET
+0.91 0.43 0.25 rg 170 580 25.109938093691042 14 re f
+BT /F2 10 Tf 0.09 0.22 0.18 rg 202.10993809369103 582 Td (-27,176) Tj ET
+BT /F1 10 Tf 0.09 0.22 0.18 rg 42 558 Td (Conversion) Tj ET
+0.91 0.43 0.25 rg 170 553 310.0 14 re f
+BT /F2 10 Tf 0.09 0.22 0.18 rg 487.0 555 Td (-335,507) Tj ET
+BT /F1 10 Tf 0.09 0.22 0.18 rg 42 531 Td (Order value) Tj ET
+0.91 0.43 0.25 rg 170 526 30.946686656314174 14 re f
+BT /F2 10 Tf 0.09 0.22 0.18 rg 207.94668665631417 528 Td (-33,493) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 493 Td (Traffic fell just 1.4%; delivered conversion fell from 17.01% to 13.95%. Payment) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 478 Td (failures jumped from 53 to 648 despite nearly flat attempts. Conversion explains 85%) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 463 Td (of the observed GMV decline.) Tj ET
+BT /F2 15 Tf 0.09 0.22 0.18 rg 42 433 Td (Strong evidence of a release-specific UPI incident) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 413 Td (Android 7.4.0 UPI recorded 606 failures in 940 attempts \(64.5%\). In week 21, 7.4.1) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 398 Td (UPI was 5/260 \(1.9%\) and 7.3.5 UPI was 4/323 \(1.2%\). Neighbouring weeks' Android UPI) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 383 Td (baseline was 69/4,405 \(1.6%\).) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 359 Td (Estimated excess failed attempts: 591. Excess failed basket GMV: about INR 348k, or) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 344 Td (88% of the dip. This assumes the baseline failure rate and basket values apply;) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 329 Td (retries and payment logs are unavailable. Week 22 city failure rate recovered to) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 314 Td (1.6%.) Tj ET
+BT /F2 15 Tf 0.09 0.22 0.18 rg 42 283 Td (Act now) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 263 Td (Engineering: inspect UPI gateway errors and Android release logs, verify the fix,) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 248 Td (gate new releases on payment success by version, and alert on segment failure rates.) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 233 Td (Ads: monitor conversion by city and version before changing budgets during) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 218 Td (incidents.) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 194 Td (Finance: report attributed ROAS separately from rollout estimates. Data: deduplicate) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 179 Td (1,200 repeated order IDs, canonicalise 368 city aliases and exclude 400 missing IDs) Tj ET
+BT /F1 11 Tf 0.09 0.22 0.18 rg 42 164 Td (from attribution. National GMV rose 0.67% in week 21, masking the local issue.) Tj ET
+0.82 0.87 0.83 rg 42 43 511 1 re f
+BT /F1 9 Tf 0.34 0.43 0.39 rg 42 26 Td (TOMATO BOOST  |  6 APR - 4 OCT 2026  |  Executive readout) Tj ET
+BT /F1 9 Tf 0.34 0.43 0.39 rg 530 26 Td (2) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000402 00000 n 
+0000004023 00000 n 
+0000004159 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+7884
+%%EOF

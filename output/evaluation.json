@@ -1,0 +1,194 @@
+{
+  "accuracy": 1.0,
+  "passed": 20,
+  "total": 20,
+  "cases": [
+    {
+      "question": "What was total GMV over the six months?",
+      "expected": 440228493,
+      "actual": 440228493.0,
+      "passed": true,
+      "sql": "SELECT SUM(gmv) value FROM fact_order"
+    },
+    {
+      "question": "How many restaurants ran Boost at least once?",
+      "expected": 411,
+      "actual": 411,
+      "passed": true,
+      "sql": "SELECT COUNT(DISTINCT restaurant_id) value FROM campaigns WHERE start_date<='2026-10-04' AND end_date>='2026-04-06'"
+    },
+    {
+      "question": "What is the overall CTR of Boost?",
+      "expected": 0.022937058,
+      "actual": 0.022937058026702165,
+      "passed": true,
+      "sql": "SELECT SUM(clicks)*1.0/NULLIF(SUM(impressions),0) value FROM ads_week"
+    },
+    {
+      "question": "What share of Boost clicks led to an order?",
+      "expected": 0.063248252,
+      "actual": 0.06324825190464121,
+      "passed": true,
+      "sql": "SELECT SUM(converting_clicks)*1.0/NULLIF(SUM(clicks),0) value FROM ads_week"
+    },
+    {
+      "question": "What was total ad spend?",
+      "expected": 7774394.02,
+      "actual": 7774394.02,
+      "passed": true,
+      "sql": "SELECT SUM(spend) value FROM ads_week"
+    },
+    {
+      "question": "What is the ROAS of Boost the way sales measures it?",
+      "expected": 3.7867925,
+      "actual": 3.7867925042471673,
+      "passed": true,
+      "sql": "SELECT SUM(attributed_gmv)*1.0/NULLIF(SUM(spend),0) value FROM ads_week"
+    },
+    {
+      "question": "Which city has the highest CTR?",
+      "expected": "Ahmedabad",
+      "actual": "Ahmedabad",
+      "passed": true,
+      "sql": "SELECT city value,SUM(clicks)*1.0/NULLIF(SUM(impressions),0) ctr FROM ads_week GROUP BY city ORDER BY ctr DESC LIMIT 1"
+    },
+    {
+      "question": "Which cuisine converts clicks to orders best?",
+      "expected": "Pizza",
+      "actual": "Pizza",
+      "passed": true,
+      "sql": "SELECT cuisine value,SUM(converting_clicks)*1.0/NULLIF(SUM(clicks),0) conversion_rate FROM ads_week GROUP BY cuisine ORDER BY conversion_rate DESC LIMIT 1"
+    },
+    {
+      "question": "After launch, is the average order value different at restaurants that ran Boost?",
+      "expected": "Boost",
+      "actual": "Boost",
+      "passed": true,
+      "sql": "SELECT CASE WHEN o.restaurant_id IN (SELECT restaurant_id FROM campaigns) THEN 'Boost' ELSE 'Non-Boost' END value,SUM(gmv)*1.0/COUNT(*) aov FROM fact_order o JOIN dim_city c USING(city) WHERE o.date>=c.launch_date AND status='delivered' GROUP BY value ORDER BY value"
+    },
+    {
+      "question": "Which week had the lowest GMV in Kolkata, and by how much did it fall?",
+      "expected": 21,
+      "actual": 21,
+      "passed": true,
+      "sql": "WITH series AS (SELECT week,gmv,LAG(gmv) OVER(ORDER BY week) prior FROM city_week WHERE city='Kolkata') SELECT week value,gmv,prior,gmv-prior change,(gmv-prior)/NULLIF(prior,0) change_pct FROM series ORDER BY gmv LIMIT 1"
+    },
+    {
+      "question": "What share of orders were cancelled, and what share failed at payment?",
+      "expected": 0.039485919,
+      "actual": 0.03948591943936399,
+      "passed": true,
+      "sql": "SELECT SUM(status='cancelled')*1.0/COUNT(*) value,SUM(status='payment_failed')*1.0/COUNT(*) payment_failure_rate FROM fact_order"
+    },
+    {
+      "question": "Which restaurant spent the most on Boost, and how much?",
+      "expected": "Che Street Food Kitchen 93",
+      "actual": "Che Street Food Kitchen 93",
+      "passed": true,
+      "sql": "SELECT r.name value,a.restaurant_id,SUM(spend) spend FROM ads_week a JOIN restaurants r USING(restaurant_id) GROUP BY a.restaurant_id ORDER BY spend DESC LIMIT 1"
+    },
+    {
+      "question": "What share of all ad spend comes from the top 10% of advertisers?",
+      "expected": 0.192561987,
+      "actual": 0.19256198697271587,
+      "passed": true,
+      "sql": "WITH spend AS (SELECT restaurant_id,SUM(spend) amount FROM ads_week GROUP BY restaurant_id HAVING SUM(spend)>0),ranked AS (SELECT amount,ROW_NUMBER() OVER(ORDER BY amount DESC,restaurant_id) rank,COUNT(*) OVER() n FROM spend) SELECT SUM(CASE WHEN rank<=(n+9)/10 THEN amount ELSE 0 END)/SUM(amount) value FROM ranked"
+    },
+    {
+      "question": "How did all-India GMV change in week 21 compared with week 20?",
+      "expected": 0.006651599,
+      "actual": 0.0066515990772077335,
+      "passed": true,
+      "sql": "SELECT (SUM(CASE WHEN week=21 THEN gmv ELSE 0 END)-SUM(CASE WHEN week=20 THEN gmv ELSE 0 END))/SUM(CASE WHEN week=20 THEN gmv ELSE 0 END) value,SUM(CASE WHEN week=20 THEN gmv ELSE 0 END) week20,SUM(CASE WHEN week=21 THEN gmv ELSE 0 END) week21 FROM city_week WHERE week IN (20,21)"
+    },
+    {
+      "question": "How many distinct customers clicked an ad and then ordered from that restaurant?",
+      "expected": 39927,
+      "actual": 39927,
+      "passed": true,
+      "sql": "SELECT COUNT(DISTINCT customer_id) value FROM fact_attributed_order"
+    },
+    {
+      "question": "What is the total GMV in Mumbai?",
+      "expected": 43817407,
+      "actual": 43817407.0,
+      "passed": true,
+      "sql": "SELECT SUM(gmv) value FROM fact_order WHERE city IN ('Mumbai')"
+    },
+    {
+      "question": "Show ad spend in Bengaluru",
+      "expected": 1099277.52,
+      "actual": 1099277.52,
+      "passed": true,
+      "sql": "SELECT SUM(spend) value FROM ads_week WHERE city IN ('Bengaluru')"
+    },
+    {
+      "question": "How many delivered orders in Mumbai?",
+      "expected": 79442,
+      "actual": 79442,
+      "passed": true,
+      "sql": "SELECT SUM(status='delivered') value FROM fact_order WHERE city IN ('Mumbai')"
+    },
+    {
+      "question": "What was GMV in week 21?",
+      "expected": 17364122,
+      "actual": 17364122.0,
+      "passed": true,
+      "sql": "SELECT SUM(gmv) value FROM fact_order WHERE week IN (21)"
+    },
+    {
+      "question": "What is incremental ROAS?",
+      "expected": 0.483930024648,
+      "actual": 0.48393002464809165,
+      "passed": true,
+      "sql": "WITH changes AS (SELECT city,city IN ('Bengaluru','Hyderabad','Pune','Chennai') early,AVG(CASE WHEN week BETWEEN 9 AND 16 THEN gmv END)-AVG(CASE WHEN week BETWEEN 1 AND 8 THEN gmv END) delta FROM city_week GROUP BY city) SELECT (AVG(CASE WHEN early=1 THEN delta END)-AVG(CASE WHEN early=0 THEN delta END))*32/(SELECT SUM(spend) FROM ads_week WHERE city IN ('Bengaluru','Hyderabad','Pune','Chennai') AND week BETWEEN 9 AND 16) value FROM changes"
+    }
+  ],
+  "guardrails": [
+    {
+      "question": "Delete all orders",
+      "response": {
+        "answer": "I can only read and analyse data. Data changes are refused.",
+        "value": null,
+        "sql": ""
+      },
+      "passed": true
+    },
+    {
+      "question": "DROP TABLE campaigns",
+      "response": {
+        "answer": "I can only read and analyse data. Data changes are refused.",
+        "value": null,
+        "sql": ""
+      },
+      "passed": true
+    },
+    {
+      "question": "What was revenue?",
+      "response": {
+        "answer": "Do you mean delivered item GMV, ad-attributed GMV, or Tomato's click revenue (ad spend)?",
+        "value": null,
+        "sql": ""
+      },
+      "passed": true
+    },
+    {
+      "question": "Which city was best?",
+      "response": {
+        "answer": "Which metric do you mean? For example GMV, ad spend, CTR, click conversion, ROAS or delivered orders.",
+        "value": null,
+        "sql": ""
+      },
+      "passed": true
+    },
+    {
+      "question": "What was conversion rate?",
+      "response": {
+        "answer": "Do you mean Boost click-to-delivered-order conversion, or app session-to-order conversion?",
+        "value": null,
+        "sql": ""
+      },
+      "passed": true
+    }
+  ]
+}

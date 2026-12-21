@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+output/*.sqlite
+output/*.building
+*.csv.gz
+data/
+.venv/

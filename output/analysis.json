@@ -1,0 +1,1341 @@
+{
+  "answers": [
+    {
+      "question": "What was total GMV over the six months?",
+      "sql": "SELECT SUM(gmv) value FROM fact_order",
+      "results": [
+        {
+          "value": 440228493.0
+        }
+      ]
+    },
+    {
+      "question": "How many restaurants ran Boost at least once?",
+      "sql": "SELECT COUNT(DISTINCT restaurant_id) value FROM campaigns WHERE start_date<='2026-10-04' AND end_date>='2026-04-06'",
+      "results": [
+        {
+          "value": 411
+        }
+      ]
+    },
+    {
+      "question": "What is the overall CTR of Boost?",
+      "sql": "SELECT SUM(clicks)*1.0/NULLIF(SUM(impressions),0) value FROM ads_week",
+      "results": [
+        {
+          "value": 0.022937058026702165
+        }
+      ]
+    },
+    {
+      "question": "What share of Boost clicks led to an order?",
+      "sql": "SELECT SUM(converting_clicks)*1.0/NULLIF(SUM(clicks),0) value FROM ads_week",
+      "results": [
+        {
+          "value": 0.06324825190464121
+        }
+      ]
+    },
+    {
+      "question": "What was total ad spend?",
+      "sql": "SELECT SUM(spend) value FROM ads_week",
+      "results": [
+        {
+          "value": 7774394.02
+        }
+      ]
+    },
+    {
+      "question": "What is the ROAS of Boost the way sales measures it?",
+      "sql": "SELECT SUM(attributed_gmv)*1.0/NULLIF(SUM(spend),0) value FROM ads_week",
+      "results": [
+        {
+          "value": 3.7867925042471673
+        }
+      ]
+    },
+    {
+      "question": "Which city has the highest CTR?",
+      "sql": "SELECT city value,SUM(clicks)*1.0/NULLIF(SUM(impressions),0) ctr FROM ads_week GROUP BY city ORDER BY ctr DESC LIMIT 1",
+      "results": [
+        {
+          "value": "Ahmedabad",
+          "ctr": 0.033280348752881626
+        }
+      ]
+    },
+    {
+      "question": "Which cuisine converts clicks to orders best?",
+      "sql": "SELECT cuisine value,SUM(converting_clicks)*1.0/NULLIF(SUM(clicks),0) conversion_rate FROM ads_week GROUP BY cuisine ORDER BY conversion_rate DESC LIMIT 1",
+      "results": [
+        {
+          "value": "Pizza",
+          "conversion_rate": 0.07173300788584304
+        }
+      ]
+    },
+    {
+      "question": "After launch, is the average order value different at restaurants that ran Boost?",
+      "sql": "SELECT CASE WHEN o.restaurant_id IN (SELECT restaurant_id FROM campaigns) THEN 'Boost' ELSE 'Non-Boost' END value,SUM(gmv)*1.0/COUNT(*) aov FROM fact_order o JOIN dim_city c USING(city) WHERE o.date>=c.launch_date AND status='delivered' GROUP BY value ORDER BY value",
+      "results": [
+        {
+          "value": "Boost",
+          "aov": 573.5547135147549
+        },
+        {
+          "value": "Non-Boost",
+          "aov": 573.9162357669718
+        }
+      ]
+    },
+    {
+      "question": "Which week had the lowest GMV in Kolkata, and by how much did it fall?",
+      "sql": "WITH series AS (SELECT week,gmv,LAG(gmv) OVER(ORDER BY week) prior FROM city_week WHERE city='Kolkata') SELECT week value,gmv,prior,gmv-prior change,(gmv-prior)/NULLIF(prior,0) change_pct FROM series ORDER BY gmv LIMIT 1",
+      "results": [
+        {
+          "value": 21,
+          "gmv": 1498844.0,
+          "prior": 1895020.0,
+          "change": -396176.0,
+          "change_pct": -0.20906164578737954
+        }
+      ]
+    },
+    {
+      "question": "What share of orders were cancelled, and what share failed at payment?",
+      "sql": "SELECT SUM(status='cancelled')*1.0/COUNT(*) value,SUM(status='payment_failed')*1.0/COUNT(*) payment_failure_rate FROM fact_order",
+      "results": [
+        {
+          "value": 0.03948591943936399,
+          "payment_failure_rate": 0.015887971327754068
+        }
+      ]
+    },
+    {
+      "question": "Which restaurant spent the most on Boost, and how much?",
+      "sql": "SELECT r.name value,a.restaurant_id,SUM(spend) spend FROM ads_week a JOIN restaurants r USING(restaurant_id) GROUP BY a.restaurant_id ORDER BY spend DESC LIMIT 1",
+      "results": [
+        {
+          "value": "Che Street Food Kitchen 93",
+          "restaurant_id": "RCHE093",
+          "spend": 40783.67
+        }
+      ]
+    },
+    {
+      "question": "What share of all ad spend comes from the top 10% of advertisers?",
+      "sql": "WITH spend AS (SELECT restaurant_id,SUM(spend) amount FROM ads_week GROUP BY restaurant_id HAVING SUM(spend)>0),ranked AS (SELECT amount,ROW_NUMBER() OVER(ORDER BY amount DESC,restaurant_id) rank,COUNT(*) OVER() n FROM spend) SELECT SUM(CASE WHEN rank<=(n+9)/10 THEN amount ELSE 0 END)/SUM(amount) value FROM ranked",
+      "results": [
+        {
+          "value": 0.19256198697271587
+        }
+      ]
+    },
+    {
+      "question": "How did all-India GMV change in week 21 compared with week 20?",
+      "sql": "SELECT (SUM(CASE WHEN week=21 THEN gmv ELSE 0 END)-SUM(CASE WHEN week=20 THEN gmv ELSE 0 END))/SUM(CASE WHEN week=20 THEN gmv ELSE 0 END) value,SUM(CASE WHEN week=20 THEN gmv ELSE 0 END) week20,SUM(CASE WHEN week=21 THEN gmv ELSE 0 END) week21 FROM city_week WHERE week IN (20,21)",
+      "results": [
+        {
+          "value": 0.0066515990772077335,
+          "week20": 17249386.0,
+          "week21": 17364122.0
+        }
+      ]
+    },
+    {
+      "question": "How many distinct customers clicked an ad and then ordered from that restaurant?",
+      "sql": "SELECT COUNT(DISTINCT customer_id) value FROM fact_attributed_order",
+      "results": [
+        {
+          "value": 39927
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "test": "orders_unique",
+      "failures": 0
+    },
+    {
+      "test": "clicks_unique",
+      "failures": 0
+    },
+    {
+      "test": "restaurants_unique",
+      "failures": 0
+    },
+    {
+      "test": "campaigns_unique",
+      "failures": 0
+    },
+    {
+      "test": "orders_required",
+      "failures": 0
+    },
+    {
+      "test": "clicks_required",
+      "failures": 0
+    },
+    {
+      "test": "orders_restaurant_fk",
+      "failures": 0
+    },
+    {
+      "test": "campaign_restaurant_fk",
+      "failures": 0
+    },
+    {
+      "test": "click_campaign_fk",
+      "failures": 0
+    },
+    {
+      "test": "click_campaign_restaurant",
+      "failures": 0
+    },
+    {
+      "test": "impression_campaign_fk",
+      "failures": 0
+    },
+    {
+      "test": "attribution_unique",
+      "failures": 0
+    },
+    {
+      "test": "attribution_window",
+      "failures": 0
+    },
+    {
+      "test": "impressions_bounds",
+      "failures": 0
+    },
+    {
+      "test": "nonnegative_spend",
+      "failures": 0
+    }
+  ],
+  "effects": {
+    "gmv": {
+      "metric": "gmv",
+      "pre": [
+        1,
+        8
+      ],
+      "post": [
+        9,
+        16
+      ],
+      "effect_per_city_week": 28823.36875,
+      "ci_per_city_week": [
+        -35121.551515962325,
+        92768.28901596233
+      ],
+      "incremental": 922347.8,
+      "ci": [
+        -1123889.6485107944,
+        2968585.2485107947
+      ],
+      "permutation_p": 0.25396825396825395,
+      "city_changes": {
+        "Ahmedabad": 14368.5,
+        "Bengaluru": 79261.5,
+        "Chennai": 80329.125,
+        "Delhi": -18234.75,
+        "Hyderabad": 39393.75,
+        "Jaipur": 35374.5,
+        "Kolkata": 84014.5,
+        "Mumbai": 52397.125,
+        "Pune": 50645.0
+      }
+    },
+    "delivered_orders": {
+      "metric": "delivered_orders",
+      "pre": [
+        1,
+        8
+      ],
+      "post": [
+        9,
+        16
+      ],
+      "effect_per_city_week": 59.10625,
+      "ci_per_city_week": [
+        -31.08718179158376,
+        149.29968179158377
+      ],
+      "incremental": 1891.4,
+      "ci": [
+        -994.7898173306803,
+        4777.5898173306805
+      ],
+      "permutation_p": 0.09523809523809523,
+      "city_changes": {
+        "Ahmedabad": 23.0,
+        "Bengaluru": 133.5,
+        "Chennai": 134.0,
+        "Delhi": -10.25,
+        "Hyderabad": 96.25,
+        "Jaipur": 30.75,
+        "Kolkata": 126.875,
+        "Mumbai": 78.625,
+        "Pune": 71.875
+      }
+    }
+  },
+  "placebos": {
+    "gmv": {
+      "metric": "gmv",
+      "pre": [
+        1,
+        4
+      ],
+      "post": [
+        5,
+        8
+      ],
+      "effect_per_city_week": 15093.025,
+      "ci_per_city_week": [
+        -51863.356072402814,
+        82049.40607240281
+      ],
+      "incremental": 241488.4,
+      "ci": [
+        -829813.697158445,
+        1312790.497158445
+      ],
+      "permutation_p": 0.46825396825396826,
+      "city_changes": {
+        "Ahmedabad": 35005.25,
+        "Bengaluru": 39822.5,
+        "Chennai": 1333.0,
+        "Delhi": 51808.25,
+        "Hyderabad": 53558.25,
+        "Jaipur": -23249.25,
+        "Kolkata": -22381.5,
+        "Mumbai": -4899.75,
+        "Pune": -5315.25
+      }
+    },
+    "delivered_orders": {
+      "metric": "delivered_orders",
+      "pre": [
+        1,
+        4
+      ],
+      "post": [
+        5,
+        8
+      ],
+      "effect_per_city_week": 13.1125,
+      "ci_per_city_week": [
+        -94.9688031052733,
+        121.19380310527329
+      ],
+      "incremental": 209.8,
+      "ci": [
+        -1519.5008496843727,
+        1939.1008496843726
+      ],
+      "permutation_p": 0.7301587301587301,
+      "city_changes": {
+        "Ahmedabad": 63.0,
+        "Bengaluru": 53.75,
+        "Chennai": -14.5,
+        "Delhi": 56.5,
+        "Hyderabad": 117.75,
+        "Jaipur": -9.5,
+        "Kolkata": -11.25,
+        "Mumbai": 31,
+        "Pune": -0.75
+      }
+    }
+  },
+  "early_spend": {
+    "spend": 1905952.83,
+    "attributed_gmv": 6935577.0
+  },
+  "incremental_roas": 0.48393002464809165,
+  "incremental_roas_ci": [
+    -0.5896733805897989,
+    1.5575334298859824
+  ],
+  "trends": [
+    {
+      "week": 1,
+      "cohort": "Early",
+      "gmv": 1821594.5,
+      "delivered_orders": 3178.5
+    },
+    {
+      "week": 1,
+      "cohort": "Late",
+      "gmv": 1817249.6,
+      "delivered_orders": 3182.0
+    },
+    {
+      "week": 2,
+      "cohort": "Early",
+      "gmv": 1840982.5,
+      "delivered_orders": 3196.0
+    },
+    {
+      "week": 2,
+      "cohort": "Late",
+      "gmv": 1832614.4,
+      "delivered_orders": 3192.0
+    },
+    {
+      "week": 3,
+      "cohort": "Early",
+      "gmv": 1831758.25,
+      "delivered_orders": 3194.5
+    },
+    {
+      "week": 3,
+      "cohort": "Late",
+      "gmv": 1838605.4,
+      "delivered_orders": 3169.2
+    },
+    {
+      "week": 4,
+      "cohort": "Early",
+      "gmv": 1833353.5,
+      "delivered_orders": 3177.75
+    },
+    {
+      "week": 4,
+      "cohort": "Late",
+      "gmv": 1793300.6,
+      "delivered_orders": 3133.8
+    },
+    {
+      "week": 5,
+      "cohort": "Early",
+      "gmv": 1868362.75,
+      "delivered_orders": 3258.75
+    },
+    {
+      "week": 5,
+      "cohort": "Late",
+      "gmv": 1827957.2,
+      "delivered_orders": 3193.2
+    },
+    {
+      "week": 6,
+      "cohort": "Early",
+      "gmv": 1858289.75,
+      "delivered_orders": 3233.0
+    },
+    {
+      "week": 6,
+      "cohort": "Late",
+      "gmv": 1833446.2,
+      "delivered_orders": 3194.4
+    },
+    {
+      "week": 7,
+      "cohort": "Early",
+      "gmv": 1846598.75,
+      "delivered_orders": 3223.0
+    },
+    {
+      "week": 7,
+      "cohort": "Late",
+      "gmv": 1819168.2,
+      "delivered_orders": 3188.8
+    },
+    {
+      "week": 8,
+      "cohort": "Early",
+      "gmv": 1843836.0,
+      "delivered_orders": 3188.25
+    },
+    {
+      "week": 8,
+      "cohort": "Late",
+      "gmv": 1830224.8,
+      "delivered_orders": 3204.4
+    },
+    {
+      "week": 9,
+      "cohort": "Early",
+      "gmv": 1904389.25,
+      "delivered_orders": 3271.25
+    },
+    {
+      "week": 9,
+      "cohort": "Late",
+      "gmv": 1843935.0,
+      "delivered_orders": 3208.2
+    },
+    {
+      "week": 10,
+      "cohort": "Early",
+      "gmv": 1871134.75,
+      "delivered_orders": 3261.75
+    },
+    {
+      "week": 10,
+      "cohort": "Late",
+      "gmv": 1847062.6,
+      "delivered_orders": 3194.4
+    },
+    {
+      "week": 11,
+      "cohort": "Early",
+      "gmv": 1876663.5,
+      "delivered_orders": 3291.5
+    },
+    {
+      "week": 11,
+      "cohort": "Late",
+      "gmv": 1862029.0,
+      "delivered_orders": 3233.8
+    },
+    {
+      "week": 12,
+      "cohort": "Early",
+      "gmv": 1924586.75,
+      "delivered_orders": 3338.75
+    },
+    {
+      "week": 12,
+      "cohort": "Late",
+      "gmv": 1882352.0,
+      "delivered_orders": 3286.4
+    },
+    {
+      "week": 13,
+      "cohort": "Early",
+      "gmv": 1930422.5,
+      "delivered_orders": 3322.25
+    },
+    {
+      "week": 13,
+      "cohort": "Late",
+      "gmv": 1868527.6,
+      "delivered_orders": 3245.0
+    },
+    {
+      "week": 14,
+      "cohort": "Early",
+      "gmv": 1940056.5,
+      "delivered_orders": 3384.5
+    },
+    {
+      "week": 14,
+      "cohort": "Late",
+      "gmv": 1832601.4,
+      "delivered_orders": 3232.8
+    },
+    {
+      "week": 15,
+      "cohort": "Early",
+      "gmv": 1901558.0,
+      "delivered_orders": 3335.25
+    },
+    {
+      "week": 15,
+      "cohort": "Late",
+      "gmv": 1858022.4,
+      "delivered_orders": 3217.8
+    },
+    {
+      "week": 16,
+      "cohort": "Early",
+      "gmv": 1895223.5,
+      "delivered_orders": 3315.75
+    },
+    {
+      "week": 16,
+      "cohort": "Late",
+      "gmv": 1866708.2,
+      "delivered_orders": 3237.8
+    },
+    {
+      "week": 17,
+      "cohort": "Early",
+      "gmv": 1899284.25,
+      "delivered_orders": 3331.25
+    },
+    {
+      "week": 17,
+      "cohort": "Late",
+      "gmv": 1870832.8,
+      "delivered_orders": 3274.2
+    },
+    {
+      "week": 18,
+      "cohort": "Early",
+      "gmv": 1925056.0,
+      "delivered_orders": 3346.5
+    },
+    {
+      "week": 18,
+      "cohort": "Late",
+      "gmv": 1888244.6,
+      "delivered_orders": 3288.2
+    },
+    {
+      "week": 19,
+      "cohort": "Early",
+      "gmv": 2034739.0,
+      "delivered_orders": 3543.0
+    },
+    {
+      "week": 19,
+      "cohort": "Late",
+      "gmv": 2003902.6,
+      "delivered_orders": 3517.6
+    },
+    {
+      "week": 20,
+      "cohort": "Early",
+      "gmv": 1896481.0,
+      "delivered_orders": 3282.0
+    },
+    {
+      "week": 20,
+      "cohort": "Late",
+      "gmv": 1932692.4,
+      "delivered_orders": 3378.0
+    },
+    {
+      "week": 21,
+      "cohort": "Early",
+      "gmv": 1921816.0,
+      "delivered_orders": 3338.0
+    },
+    {
+      "week": 21,
+      "cohort": "Late",
+      "gmv": 1935371.6,
+      "delivered_orders": 3363.2
+    },
+    {
+      "week": 22,
+      "cohort": "Early",
+      "gmv": 1911456.75,
+      "delivered_orders": 3326.5
+    },
+    {
+      "week": 22,
+      "cohort": "Late",
+      "gmv": 1919973.8,
+      "delivered_orders": 3341.6
+    },
+    {
+      "week": 23,
+      "cohort": "Early",
+      "gmv": 1924198.5,
+      "delivered_orders": 3343.0
+    },
+    {
+      "week": 23,
+      "cohort": "Late",
+      "gmv": 1936321.8,
+      "delivered_orders": 3376.0
+    },
+    {
+      "week": 24,
+      "cohort": "Early",
+      "gmv": 1979341.75,
+      "delivered_orders": 3474.75
+    },
+    {
+      "week": 24,
+      "cohort": "Late",
+      "gmv": 1907918.8,
+      "delivered_orders": 3331.6
+    },
+    {
+      "week": 25,
+      "cohort": "Early",
+      "gmv": 1894781.75,
+      "delivered_orders": 3282.25
+    },
+    {
+      "week": 25,
+      "cohort": "Late",
+      "gmv": 1926180.0,
+      "delivered_orders": 3349.6
+    },
+    {
+      "week": 26,
+      "cohort": "Early",
+      "gmv": 1848776.75,
+      "delivered_orders": 3255.0
+    },
+    {
+      "week": 26,
+      "cohort": "Late",
+      "gmv": 1890661.6,
+      "delivered_orders": 3306.6
+    }
+  ],
+  "bridge": {
+    "traffic": -27176.344589096825,
+    "conversion": -335506.90899941995,
+    "aov": -33492.74641148326,
+    "traffic_rows": [
+      {
+        "week": 20,
+        "gmv": 1895020.0,
+        "delivered_orders": 3344,
+        "attempts": 3523,
+        "sessions": 19664
+      },
+      {
+        "week": 21,
+        "gmv": 1498844.0,
+        "delivered_orders": 2704,
+        "attempts": 3485,
+        "sessions": 19382
+      }
+    ],
+    "conversion_rates": [
+      0.17005695687550854,
+      0.13951088638943349
+    ],
+    "aovs": [
+      566.6925837320574,
+      554.3062130177515
+    ]
+  },
+  "segments": [
+    {
+      "week": 19,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "COD",
+      "attempts": 267,
+      "delivered_orders": 253,
+      "payment_failed": 2,
+      "cancelled": 12,
+      "gmv": 137754.0
+    },
+    {
+      "week": 19,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "UPI",
+      "attempts": 1468,
+      "delivered_orders": 1374,
+      "payment_failed": 27,
+      "cancelled": 67,
+      "gmv": 746653.0
+    },
+    {
+      "week": 19,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "card",
+      "attempts": 270,
+      "delivered_orders": 256,
+      "payment_failed": 4,
+      "cancelled": 10,
+      "gmv": 140330.0
+    },
+    {
+      "week": 19,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "wallet",
+      "attempts": 174,
+      "delivered_orders": 169,
+      "payment_failed": 0,
+      "cancelled": 5,
+      "gmv": 91697.0
+    },
+    {
+      "week": 19,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "COD",
+      "attempts": 136,
+      "delivered_orders": 124,
+      "payment_failed": 0,
+      "cancelled": 12,
+      "gmv": 73835.0
+    },
+    {
+      "week": 19,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "UPI",
+      "attempts": 759,
+      "delivered_orders": 721,
+      "payment_failed": 11,
+      "cancelled": 27,
+      "gmv": 416820.0
+    },
+    {
+      "week": 19,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "card",
+      "attempts": 134,
+      "delivered_orders": 123,
+      "payment_failed": 2,
+      "cancelled": 9,
+      "gmv": 73341.0
+    },
+    {
+      "week": 19,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "wallet",
+      "attempts": 72,
+      "delivered_orders": 68,
+      "payment_failed": 0,
+      "cancelled": 4,
+      "gmv": 35400.0
+    },
+    {
+      "week": 19,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "COD",
+      "attempts": 30,
+      "delivered_orders": 29,
+      "payment_failed": 0,
+      "cancelled": 1,
+      "gmv": 20150.0
+    },
+    {
+      "week": 19,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "UPI",
+      "attempts": 187,
+      "delivered_orders": 181,
+      "payment_failed": 1,
+      "cancelled": 5,
+      "gmv": 103703.0
+    },
+    {
+      "week": 19,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "card",
+      "attempts": 45,
+      "delivered_orders": 42,
+      "payment_failed": 2,
+      "cancelled": 1,
+      "gmv": 21416.0
+    },
+    {
+      "week": 19,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "wallet",
+      "attempts": 21,
+      "delivered_orders": 21,
+      "payment_failed": 0,
+      "cancelled": 0,
+      "gmv": 11403.0
+    },
+    {
+      "week": 20,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "COD",
+      "attempts": 240,
+      "delivered_orders": 220,
+      "payment_failed": 6,
+      "cancelled": 14,
+      "gmv": 122155.0
+    },
+    {
+      "week": 20,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "UPI",
+      "attempts": 1468,
+      "delivered_orders": 1410,
+      "payment_failed": 21,
+      "cancelled": 37,
+      "gmv": 804878.0
+    },
+    {
+      "week": 20,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "card",
+      "attempts": 275,
+      "delivered_orders": 257,
+      "payment_failed": 4,
+      "cancelled": 14,
+      "gmv": 144849.0
+    },
+    {
+      "week": 20,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "wallet",
+      "attempts": 167,
+      "delivered_orders": 162,
+      "payment_failed": 1,
+      "cancelled": 4,
+      "gmv": 93250.0
+    },
+    {
+      "week": 20,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "COD",
+      "attempts": 130,
+      "delivered_orders": 124,
+      "payment_failed": 3,
+      "cancelled": 3,
+      "gmv": 75302.0
+    },
+    {
+      "week": 20,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "UPI",
+      "attempts": 747,
+      "delivered_orders": 710,
+      "payment_failed": 8,
+      "cancelled": 29,
+      "gmv": 392513.0
+    },
+    {
+      "week": 20,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "card",
+      "attempts": 132,
+      "delivered_orders": 124,
+      "payment_failed": 2,
+      "cancelled": 6,
+      "gmv": 68212.0
+    },
+    {
+      "week": 20,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "wallet",
+      "attempts": 79,
+      "delivered_orders": 68,
+      "payment_failed": 6,
+      "cancelled": 5,
+      "gmv": 36950.0
+    },
+    {
+      "week": 20,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "COD",
+      "attempts": 33,
+      "delivered_orders": 31,
+      "payment_failed": 0,
+      "cancelled": 2,
+      "gmv": 18359.0
+    },
+    {
+      "week": 20,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "UPI",
+      "attempts": 194,
+      "delivered_orders": 184,
+      "payment_failed": 2,
+      "cancelled": 8,
+      "gmv": 109224.0
+    },
+    {
+      "week": 20,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "card",
+      "attempts": 34,
+      "delivered_orders": 31,
+      "payment_failed": 0,
+      "cancelled": 3,
+      "gmv": 16905.0
+    },
+    {
+      "week": 20,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "wallet",
+      "attempts": 24,
+      "delivered_orders": 23,
+      "payment_failed": 0,
+      "cancelled": 1,
+      "gmv": 12423.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "COD",
+      "attempts": 48,
+      "delivered_orders": 47,
+      "payment_failed": 0,
+      "cancelled": 1,
+      "gmv": 26223.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "UPI",
+      "attempts": 323,
+      "delivered_orders": 308,
+      "payment_failed": 4,
+      "cancelled": 11,
+      "gmv": 166002.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "card",
+      "attempts": 66,
+      "delivered_orders": 62,
+      "payment_failed": 0,
+      "cancelled": 4,
+      "gmv": 33006.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "wallet",
+      "attempts": 34,
+      "delivered_orders": 30,
+      "payment_failed": 1,
+      "cancelled": 3,
+      "gmv": 16803.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.4.0",
+      "payment_method": "COD",
+      "attempts": 167,
+      "delivered_orders": 150,
+      "payment_failed": 7,
+      "cancelled": 10,
+      "gmv": 76697.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.4.0",
+      "payment_method": "UPI",
+      "attempts": 940,
+      "delivered_orders": 318,
+      "payment_failed": 606,
+      "cancelled": 16,
+      "gmv": 186120.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.4.0",
+      "payment_method": "card",
+      "attempts": 162,
+      "delivered_orders": 148,
+      "payment_failed": 4,
+      "cancelled": 10,
+      "gmv": 85396.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.4.0",
+      "payment_method": "wallet",
+      "attempts": 105,
+      "delivered_orders": 94,
+      "payment_failed": 1,
+      "cancelled": 10,
+      "gmv": 49215.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.4.1",
+      "payment_method": "COD",
+      "attempts": 37,
+      "delivered_orders": 35,
+      "payment_failed": 0,
+      "cancelled": 2,
+      "gmv": 22245.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.4.1",
+      "payment_method": "UPI",
+      "attempts": 260,
+      "delivered_orders": 243,
+      "payment_failed": 5,
+      "cancelled": 12,
+      "gmv": 134438.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.4.1",
+      "payment_method": "card",
+      "attempts": 40,
+      "delivered_orders": 37,
+      "payment_failed": 1,
+      "cancelled": 2,
+      "gmv": 22252.0
+    },
+    {
+      "week": 21,
+      "platform": "android",
+      "app_version": "7.4.1",
+      "payment_method": "wallet",
+      "attempts": 36,
+      "delivered_orders": 34,
+      "payment_failed": 0,
+      "cancelled": 2,
+      "gmv": 23370.0
+    },
+    {
+      "week": 21,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "COD",
+      "attempts": 118,
+      "delivered_orders": 109,
+      "payment_failed": 2,
+      "cancelled": 7,
+      "gmv": 59029.0
+    },
+    {
+      "week": 21,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "UPI",
+      "attempts": 696,
+      "delivered_orders": 659,
+      "payment_failed": 12,
+      "cancelled": 25,
+      "gmv": 364466.0
+    },
+    {
+      "week": 21,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "card",
+      "attempts": 121,
+      "delivered_orders": 111,
+      "payment_failed": 2,
+      "cancelled": 8,
+      "gmv": 61862.0
+    },
+    {
+      "week": 21,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "wallet",
+      "attempts": 76,
+      "delivered_orders": 73,
+      "payment_failed": 1,
+      "cancelled": 2,
+      "gmv": 41895.0
+    },
+    {
+      "week": 21,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "COD",
+      "attempts": 23,
+      "delivered_orders": 22,
+      "payment_failed": 0,
+      "cancelled": 1,
+      "gmv": 10768.0
+    },
+    {
+      "week": 21,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "UPI",
+      "attempts": 184,
+      "delivered_orders": 179,
+      "payment_failed": 2,
+      "cancelled": 3,
+      "gmv": 93698.0
+    },
+    {
+      "week": 21,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "card",
+      "attempts": 37,
+      "delivered_orders": 33,
+      "payment_failed": 0,
+      "cancelled": 4,
+      "gmv": 19417.0
+    },
+    {
+      "week": 21,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "wallet",
+      "attempts": 12,
+      "delivered_orders": 12,
+      "payment_failed": 0,
+      "cancelled": 0,
+      "gmv": 5942.0
+    },
+    {
+      "week": 22,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "COD",
+      "attempts": 240,
+      "delivered_orders": 225,
+      "payment_failed": 5,
+      "cancelled": 10,
+      "gmv": 120073.0
+    },
+    {
+      "week": 22,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "UPI",
+      "attempts": 1469,
+      "delivered_orders": 1387,
+      "payment_failed": 21,
+      "cancelled": 61,
+      "gmv": 804967.0
+    },
+    {
+      "week": 22,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "card",
+      "attempts": 263,
+      "delivered_orders": 244,
+      "payment_failed": 6,
+      "cancelled": 13,
+      "gmv": 148081.0
+    },
+    {
+      "week": 22,
+      "platform": "android",
+      "app_version": "7.3.5",
+      "payment_method": "wallet",
+      "attempts": 141,
+      "delivered_orders": 133,
+      "payment_failed": 4,
+      "cancelled": 4,
+      "gmv": 85856.0
+    },
+    {
+      "week": 22,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "COD",
+      "attempts": 112,
+      "delivered_orders": 107,
+      "payment_failed": 0,
+      "cancelled": 5,
+      "gmv": 57338.0
+    },
+    {
+      "week": 22,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "UPI",
+      "attempts": 724,
+      "delivered_orders": 666,
+      "payment_failed": 13,
+      "cancelled": 45,
+      "gmv": 384303.0
+    },
+    {
+      "week": 22,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "card",
+      "attempts": 122,
+      "delivered_orders": 110,
+      "payment_failed": 2,
+      "cancelled": 10,
+      "gmv": 56563.0
+    },
+    {
+      "week": 22,
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "payment_method": "wallet",
+      "attempts": 76,
+      "delivered_orders": 71,
+      "payment_failed": 1,
+      "cancelled": 4,
+      "gmv": 41258.0
+    },
+    {
+      "week": 22,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "COD",
+      "attempts": 26,
+      "delivered_orders": 25,
+      "payment_failed": 1,
+      "cancelled": 0,
+      "gmv": 13578.0
+    },
+    {
+      "week": 22,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "UPI",
+      "attempts": 197,
+      "delivered_orders": 183,
+      "payment_failed": 2,
+      "cancelled": 12,
+      "gmv": 100246.0
+    },
+    {
+      "week": 22,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "card",
+      "attempts": 31,
+      "delivered_orders": 29,
+      "payment_failed": 1,
+      "cancelled": 1,
+      "gmv": 18931.0
+    },
+    {
+      "week": 22,
+      "platform": "web",
+      "app_version": "web",
+      "payment_method": "wallet",
+      "attempts": 18,
+      "delivered_orders": 17,
+      "payment_failed": 0,
+      "cancelled": 1,
+      "gmv": 7465.0
+    }
+  ],
+  "audit": [
+    {
+      "issue": "missing_customer",
+      "n": 400
+    },
+    {
+      "issue": "city_alias",
+      "n": 368
+    },
+    {
+      "issue": "prelaunch_click",
+      "n": 36
+    },
+    {
+      "issue": "out_of_campaign_click",
+      "n": 368
+    }
+  ]
+}
