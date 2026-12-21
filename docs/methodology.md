@@ -23,3 +23,7 @@ Sensitivity: using weeks 1–7 as the baseline to exclude possible prelaunch lea
 ## Forecast and monitoring bonus
 
 A trailing eight-week national GMV mean forecasts week 27. Prediction interval uses Student-t 90% critical value 1.895 and sample standard deviation times sqrt(1+1/8). Rolling-origin evaluation reports coverage and mean absolute error over weeks 9–26. This assumes local level stability and independent errors; trends and structural breaks can invalidate coverage. The monitoring view flags city-platform-version-payment slices with at least 100 attempts when failure rate exceeds the pooled preceding four-week city-platform-payment rate by at least five percentage points and four estimated standard errors. Pooling baseline across versions enables detection on new versions. This is an operational alert heuristic, and the multiple comparisons are not a formal causal test.
+
+## Analyst walkthrough regression
+
+A supplemental paraphrase test revealed a wrong answer: asking “What is the viewable CTR?” originally selected served-impression CTR (2.29%). Corrected the semantic layer by exposing a distinct viewable CTR metric and matching it before generic CTR. This illustrates a limitation of deterministic intent routing: metric modifiers must be recognised explicitly. The 20-question benchmark contains the 15 supplied questions and five additional scoped questions; it is a local benchmark rather than an independent hidden-set estimate.

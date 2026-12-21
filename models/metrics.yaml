@@ -28,6 +28,10 @@ metrics:
   ctr:
     expression: SUM(clicks)*1.0/NULLIF(SUM(impressions),0)
     source: ads_week
+  viewable_ctr:
+    expression: SUM(clicks)*1.0/NULLIF(SUM(viewable_impressions),0)
+    source: ads_week
+    definition: Clicks divided by viewable impressions, a separate diagnostic from primary CTR.
   conversion_rate:
     expression: SUM(converting_clicks)*1.0/NULLIF(SUM(clicks),0)
     source: ads_week

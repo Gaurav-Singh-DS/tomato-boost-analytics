@@ -21,6 +21,7 @@ MATCHES = [
     ('attributed_gmv',r'attributed (?:gmv|revenue)|ad-driven (?:gmv|revenue)'),
     ('attributed_orders',r'attributed orders|ad-driven orders'),
     ('aov',r'aov|average order value'),
+    ('viewable_ctr',r'viewable.*(?:ctr|click.through rate)'),
     ('ctr',r'ctr|click.through rate'),
     ('spend',r'\bspend\b|spent|ad cost|advertising cost'),
     ('impressions',r'impression'),
@@ -82,6 +83,15 @@ def plan(question, db):
         return QUESTIONS[12][1],None
     if 'share' in q and 'cancel' in q and 'payment' in q:
         return QUESTIONS[10][1],None
+    if 'budget' in q and 'campaign' in q:
+        return None,"Do you mean the sum of daily campaign budgets, or total scheduled budget over all active campaign days?"
+    if re.search(r'\b(?:active|running) campaigns?\b',q):
+        dates={'april':('2026-04-06','2026-04-30'),'may':('2026-05-01','2026-05-31'),'june':('2026-06-01','2026-06-30'),'july':('2026-07-01','2026-07-31'),'august':('2026-08-01','2026-08-31'),'september':('2026-09-01','2026-09-30'),'october':('2026-10-01','2026-10-04')}
+        selected=[dates[m] for m in dates if re.search(r'\b'+m+r'\b',q)]
+        if len(selected)!=1:
+            return None,"Which calendar month should I use for active campaigns?"
+        first,last=selected[0]
+        return f"SELECT COUNT(*) value FROM campaigns WHERE start_date<={literal(last)} AND end_date>={literal(first)}",None
     available=[(m,p) for m,p in MATCHES if re.search(p,q)]
     if not available:
         return None,"Which metric do you mean? For example GMV, ad spend, CTR, click conversion, ROAS or delivered orders."
@@ -116,7 +126,7 @@ def plan(question, db):
     selected=[m for name,m in months.items() if re.search(r'\b'+name+r'\b',q)]
     if selected:
         if source=='ads_week':
-            source="(SELECT k.restaurant_id,k.city,k.cuisine,k.date,COUNT(*) clicks,SUM(k.cost_inr) spend,SUM(EXISTS(SELECT 1 FROM attribution a WHERE a.click_id=k.click_id)) converting_clicks,0 impressions,0 attributed_orders,0 attributed_gmv FROM fact_click k GROUP BY k.restaurant_id,k.date UNION ALL SELECT restaurant_id,city,cuisine,date,0,0,0,SUM(impressions),0,0 FROM fact_impression GROUP BY restaurant_id,date UNION ALL SELECT k.restaurant_id,k.city,k.cuisine,k.date,0,0,0,0,COUNT(*),SUM(o.gmv) FROM fact_attributed_order o JOIN fact_click k USING(click_id) GROUP BY k.restaurant_id,k.date)"
+            source="(SELECT k.restaurant_id,k.city,k.cuisine,k.date,COUNT(*) clicks,SUM(k.cost_inr) spend,SUM(EXISTS(SELECT 1 FROM attribution a WHERE a.click_id=k.click_id)) converting_clicks,0 impressions,0 viewable_impressions,0 attributed_orders,0 attributed_gmv FROM fact_click k GROUP BY k.restaurant_id,k.date UNION ALL SELECT restaurant_id,city,cuisine,date,0,0,0,SUM(impressions),SUM(viewable_impressions),0,0 FROM fact_impression GROUP BY restaurant_id,date UNION ALL SELECT k.restaurant_id,k.city,k.cuisine,k.date,0,0,0,0,0,COUNT(*),SUM(o.gmv) FROM fact_attributed_order o JOIN fact_click k USING(click_id) GROUP BY k.restaurant_id,k.date)"
         filters.append("CAST(strftime('%m',date) AS INTEGER) IN ("+','.join(map(str,selected))+")")
     cuisines=[r[0] for r in db.execute("SELECT DISTINCT cuisine FROM restaurants") if re.search(r'\b'+re.escape(r[0].lower())+r'\b',q)]
     if 'restaurant' in q or cuisines or 'cuisine' in q:
@@ -171,7 +181,7 @@ def ask(question):
     def display(k,v):
         if not isinstance(v,(float,int)):
             return fmt(v)
-        if 'rate' in k or k in ('ctr','change_pct') or (k=='value' and metric in ('ctr','conversion_rate','cancellation_rate','payment_failure_rate')):
+        if 'rate' in k or k in ('ctr','change_pct') or (k=='value' and metric in ('ctr','viewable_ctr','conversion_rate','cancellation_rate','payment_failure_rate')):
             return f"{v:.2%}"
         if k=='value' and metric in ('roas','incremental_roas'):
             return f"{v:.2f}x"
@@ -188,7 +198,7 @@ def ask(question):
     elif sql==QUESTIONS[9][1]:
         answer=f"Kolkata's minimum GMV was in week {value}: INR {rows[0]['gmv']:,.0f}, down {abs(rows[0]['change_pct']):.2%} or INR {abs(rows[0]['change']):,.0f} from the prior week."
     elif len(rows)==1 and len(rows[0])==1 and value is not None:
-        labels={'ctr':'CTR','roas':'ROAS','incremental_roas':'Incremental ROAS','gmv':'GMV','aov':'AOV'}
+        labels={'ctr':'CTR','viewable_ctr':'Viewable CTR','roas':'ROAS','incremental_roas':'Incremental ROAS','gmv':'GMV','aov':'AOV'}
         label=labels.get(metric,metric.replace('_',' ').title()) if metric else 'Result'
         answer=f"{label}: {display('value',value)}."
 
