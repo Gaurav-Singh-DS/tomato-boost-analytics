@@ -67,7 +67,7 @@ def plan(question, db):
         return f"""WITH changes AS (SELECT city,city IN ('Bengaluru','Hyderabad','Pune','Chennai') early,AVG(CASE WHEN week BETWEEN 9 AND 16 THEN {metric} END)-AVG(CASE WHEN week BETWEEN 1 AND 8 THEN {metric} END) delta FROM city_week GROUP BY city) SELECT {result} value FROM changes""",None
     if re.search(r'\b(why|root cause|caused|dip)\b',q):
         if 'kolkata' in q or 'week 21' in q:
-            return "SELECT week,platform,app_version,payment_method,SUM(payment_failed) payment_failed,SUM(attempts) attempts,SUM(gmv) gmv FROM city_segment_week WHERE city='Kolkata' AND week IN (20,21) GROUP BY week,platform,app_version,payment_method ORDER BY payment_failed DESC LIMIT 10",None
+            return "SELECT platform||' '||app_version||' '||payment_method value,payment_failed,attempts,payment_failed*1.0/attempts failure_rate,gmv FROM city_segment_week WHERE city='Kolkata' AND week=21 ORDER BY payment_failed DESC LIMIT 1",None
     if re.search(r'\b(how many|number of|count of|total)\b.*\b(advertisers|restaurants.*(?:boost|advertis))',q):
         return QUESTIONS[1][1],None
     if ('distinct' in q or 'unique' in q) and 'customer' in q and 'click' in q and 'order' in q:
@@ -166,5 +166,30 @@ def ask(question):
         if isinstance(v,float):return f"{v:,.4f}".rstrip('0').rstrip('.')
         if isinstance(v,int):return f"{v:,}"
         return str(v)
-    answer="; ".join(", ".join(f"{k.replace('_',' ')}: {fmt(v)}" for k,v in row.items()) for row in rows[:26])
+    q=norm(question)
+    metric=next((m for m,p in MATCHES if re.search(p,q)),None)
+    def display(k,v):
+        if not isinstance(v,(float,int)):
+            return fmt(v)
+        if 'rate' in k or k in ('ctr','change_pct') or (k=='value' and metric in ('ctr','conversion_rate','cancellation_rate','payment_failure_rate')):
+            return f"{v:.2%}"
+        if k=='value' and metric in ('roas','incremental_roas'):
+            return f"{v:.2f}x"
+        if k=='value' and metric in ('gmv','spend','aov','attributed_gmv') and len(rows)==1 and len(rows[0])==1:
+            return f"INR {v:,.2f}"
+        return fmt(v)
+    answer="; ".join(", ".join(f"{k.replace('_',' ')}: {display(k,v)}" for k,v in row.items()) for row in rows[:26])
+    if sql==QUESTIONS[8][1]:
+        answer=f"Boost restaurants have an AOV of INR {rows[0]['boost_aov']:.2f}; non-Boost restaurants have INR {rows[0]['non_boost_aov']:.2f}. Difference: INR {value:.2f}."
+    elif sql==QUESTIONS[12][1]:
+        answer=f'The top 10% of advertisers account for {value:.2%} of all ad spend.'
+    elif sql==QUESTIONS[13][1]:
+        answer=f"National GMV changed by {value:.2%} from week 20 (INR {rows[0]['week20']:,.0f}) to week 21 (INR {rows[0]['week21']:,.0f})."
+    elif sql==QUESTIONS[9][1]:
+        answer=f"Kolkata's minimum GMV was in week {value}: INR {rows[0]['gmv']:,.0f}, down {abs(rows[0]['change_pct']):.2%} or INR {abs(rows[0]['change']):,.0f} from the prior week."
+    elif len(rows)==1 and len(rows[0])==1 and value is not None:
+        labels={'ctr':'CTR','roas':'ROAS','incremental_roas':'Incremental ROAS','gmv':'GMV','aov':'AOV'}
+        label=labels.get(metric,metric.replace('_',' ').title()) if metric else 'Result'
+        answer=f"{label}: {display('value',value)}."
+
     return dict(answer=answer,value=value,sql=sql),rows

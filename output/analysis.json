@@ -76,15 +76,12 @@
     },
     {
       "question": "After launch, is the average order value different at restaurants that ran Boost?",
-      "sql": "SELECT CASE WHEN o.restaurant_id IN (SELECT restaurant_id FROM campaigns) THEN 'Boost' ELSE 'Non-Boost' END value,SUM(gmv)*1.0/COUNT(*) aov FROM fact_order o JOIN dim_city c USING(city) WHERE o.date>=c.launch_date AND status='delivered' GROUP BY value ORDER BY value",
+      "sql": "WITH groups AS (SELECT o.restaurant_id IN (SELECT restaurant_id FROM campaigns) advertiser,AVG(gmv) aov FROM fact_order o JOIN dim_city c USING(city) WHERE o.date>=c.launch_date AND status='delivered' GROUP BY advertiser) SELECT MAX(CASE WHEN advertiser=1 THEN aov END)-MAX(CASE WHEN advertiser=0 THEN aov END) value,MAX(CASE WHEN advertiser=1 THEN aov END) boost_aov,MAX(CASE WHEN advertiser=0 THEN aov END) non_boost_aov FROM groups",
       "results": [
         {
-          "value": "Boost",
-          "aov": 573.5547135147549
-        },
-        {
-          "value": "Non-Boost",
-          "aov": 573.9162357669718
+          "value": -0.3615222522169006,
+          "boost_aov": 573.5547135147549,
+          "non_boost_aov": 573.9162357669718
         }
       ]
     },

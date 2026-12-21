@@ -5,7 +5,7 @@ from pathlib import Path
 from analyst import ask
 from questions import QUESTIONS
 
-expected=[440228493,411,.022937058,.063248252,7774394.02,3.7867925,'Ahmedabad','Pizza','Boost',21,.039485919,'Che Street Food Kitchen 93',.192561987,.006651599,39927]
+expected=[440228493,411,.022937058,.063248252,7774394.02,3.7867925,'Ahmedabad','Pizza',-.361522252217,21,.039485919,'Che Street Food Kitchen 93',.192561987,.006651599,39927]
 cases=[(q,v) for (q,_),v in zip(QUESTIONS,expected)]
 cases += [
     ('What is the total GMV in Mumbai?',43817407),
