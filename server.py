@@ -33,6 +33,8 @@ class Handler(BaseHTTPRequestHandler):
             path,kind=pages[req.path];self.send((ROOT/'static'/path).read_bytes(),content_type=kind);return
         if req.path=='/executive.pdf':
             self.send((ROOT/'output/executive-readout.pdf').read_bytes(),content_type='application/pdf');return
+        if req.path=='/api/bonus':
+            self.send(json.loads((ROOT/'output/bonus.json').read_text()));return
         if req.path=='/api/analysis':
             self.send(ANALYSIS);return
         with connect() as db:

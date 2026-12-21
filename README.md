@@ -10,6 +10,8 @@ Python 3.10+ and SQLite (bundled with Python) are sufficient for the warehouse a
 python3 -m pip install -r requirements.txt
 python3 build.py --source /path/to/extracted/dataset
 python3 analyze.py
+python3 bonus.py
+python3 make_readout.py
 python3 evaluate.py
 python3 server.py
 ```
@@ -22,6 +24,7 @@ Open http://localhost:8000. The default source is the parent directory, matching
 - [15-question answer table](output/answer_table.csv), including executable SQLite queries
 - [Causal evaluation and root cause](docs/methodology.md), [machine-readable results](output/analysis.json)
 - [Two-page executive readout](output/executive-readout.pdf)
+- [Forecast and anomaly alerts](output/bonus.json)
 - [Analyst evaluation](output/evaluation.json)
 
 ## API contract
