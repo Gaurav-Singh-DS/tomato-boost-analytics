@@ -37,21 +37,6 @@ python make_readout.py
 python evaluate.py
 ```
 
-## Deploy to the cloud
-
-Use a Docker-capable host. Connect the GitHub repository, select the `main` branch, and set the build context to the repository root, where the `Dockerfile` lives. The image builds the SQLite warehouse and reports and starts the application with `python server.py`. The server listens on `0.0.0.0:8000` by default and reads `PORT` when the host supplies one.
-
-On a clean GitHub checkout, the build downloads the dataset from the release mirror configured in `fetch_data.py`. The build environment needs outbound access to that mirror. If it is unavailable, extract the organizer CSVs into `data/` at the repository root and build from a Docker context that includes that directory. Use the resulting image on your host. The CSVs and generated SQLite database are Git-ignored.
-
-To build and test the image locally, run these commands from the repository root:
-
-```bash
-docker build -t tomato-boost-analytics .
-docker run --rm -p 8000:8000 tomato-boost-analytics
-```
-
-After deployment, use the host’s public base URL for the dashboards and analyst. The PDF is served at `/executive.pdf`. Verify both pages and send a test request to `/api/ask` on the deployed host.
-
 ## API contract
 
 ```bash
