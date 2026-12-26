@@ -1,11 +1,67 @@
-__pycache__/
-*.pyc
-output/*.sqlite
-output/*.building
-*.csv.gz
-data/
+# Python virtual environments
 .venv/
+venv/
+env/
 
-# Local challenge notes
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets/
+credentials.json
+*.pem
+*.key
+
+# Testing and linting cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build and distribution files
+build/
+dist/
+*.egg-info/
+
+# Generated data and databases
+data/
+*.csv.gz
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+output/*.building
+
+# Logs
+*.log
+logs/
+
+# Private notes
+notes/
+private_notes/
+notes.md
 /PROBLEM_STATEMENT.md
 /PROJECT_AUDIT.md
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.swp
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
