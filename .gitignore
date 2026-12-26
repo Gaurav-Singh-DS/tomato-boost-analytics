@@ -5,3 +5,7 @@ output/*.building
 *.csv.gz
 data/
 .venv/
+
+# Local challenge notes
+/PROBLEM_STATEMENT.md
+/PROJECT_AUDIT.md
