@@ -7,7 +7,7 @@ from pathlib import Path
 from build import SCHEMAS
 
 ROOT=Path(__file__).resolve().parent
-URL="https://github.com/neeraj0786/aiopen-r2-datasets/releases/download/tomato-ads-v1/tomato_ads_v1.zip"
+URL="https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832535136-tomato_ads_v1.zip"
 target=ROOT/"data"
 target.mkdir(exist_ok=True)
 if not all((target/f"{t}.csv").is_file() for t in SCHEMAS):
