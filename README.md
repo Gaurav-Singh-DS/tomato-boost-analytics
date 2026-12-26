@@ -1,40 +1,72 @@
-# Boost Intelligence
+# Tomato Boost Analytics
 
-A reproducible analytics warehouse, causal rollout evaluation, incident drilldown, dashboards and read-only natural-language SQL analyst for the Tomato Ads challenge.
+Tomato Boost Analytics is a dashboard and read-only SQL analyst for Tomato’s pay-per-click restaurant ads. It uses six months of data from nine cities to track ad performance, estimate how many orders Boost generated through its staggered rollout, and investigate Kolkata’s week-21 GMV decline.
+
+The app includes an ads-team dashboard, a restaurant performance view, an incrementality analysis with confidence intervals, payment anomaly alerts, and a GMV forecast. The analyst generates SQLite queries using a YAML metric layer and displays the result, chart, and SQL. It runs locally without an API key.
 
 ## Run locally
 
-Python 3.10+ and SQLite (bundled with Python) are sufficient for the warehouse and reports. The analyst reads the semantic model with PyYAML.
+Use Python 3.12. SQLite is included with Python.
 
 ```bash
-python3 -m pip install -r requirements.txt
-python3 build.py --source /path/to/extracted/dataset
-python3 analyze.py
-python3 bonus.py
-python3 make_readout.py
-python3 evaluate.py
-python3 server.py
+git clone https://github.com/Gaurav-Singh-DS/tomato-boost-analytics.git
+cd tomato-boost-analytics
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Open http://localhost:8000. The default source is the parent directory, matching the downloaded extract layout. Use `PORT` to choose another port. The warehouse is rebuilt from the public dataset and excluded from version control because of size. The PDF is served at `/executive.pdf`.
+Download and extract the [organizer dataset](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832535136-tomato_ads_v1.zip). Pass the directory that directly contains the CSV files to the build command.
 
-## Submission assets
+```bash
+python build.py --source /path/to/extracted/dataset
+python server.py
+```
 
-- [Metric contract](models/metrics.yaml), [warehouse SQL](models/warehouse.sql), [integrity tests](models/tests.sql), [data dictionary](docs/data-dictionary.md)
-- [15-question answer table](output/answer_table.csv), including executable SQLite queries
-- [Causal evaluation and root cause](docs/methodology.md), [machine-readable results](output/analysis.json)
-- [Two-page executive readout](output/executive-readout.pdf)
-- [Forecast and anomaly alerts](output/bonus.json)
-- [Analyst evaluation](output/evaluation.json)
+If you’re running from the original `tomato_ads_v1/boost-analytics` folder with the CSVs in the parent directory, use `python build.py --source ..`. The build creates `output/boost.sqlite`. For subsequent starts, activate the environment and run `python server.py`.
+
+- [Dashboards, answer table, and analyst](http://localhost:8000/)
+- [Two-page executive readout](http://localhost:8000/executive.pdf)
+
+The repo includes the generated reports. To regenerate them and run the local 20-question analyst benchmark after building the warehouse, run:
+
+```bash
+python analyze.py
+python bonus.py
+python make_readout.py
+python evaluate.py
+```
+
+## Deploy to the cloud
+
+Use a Docker-capable host. Connect the GitHub repository, select the `main` branch, and set the build context to the repository root, where the `Dockerfile` lives. The image builds the SQLite warehouse and reports and starts the application with `python server.py`. The server listens on `0.0.0.0:8000` by default and reads `PORT` when the host supplies one.
+
+On a clean GitHub checkout, the build downloads the dataset from the release mirror configured in `fetch_data.py`. The build environment needs outbound access to that mirror. If it is unavailable, extract the organizer CSVs into `data/` at the repository root and build from a Docker context that includes that directory. Use the resulting image on your host. The CSVs and generated SQLite database are Git-ignored.
+
+To build and test the image locally, run these commands from the repository root:
+
+```bash
+docker build -t tomato-boost-analytics .
+docker run --rm -p 8000:8000 tomato-boost-analytics
+```
+
+After deployment, use the host’s public base URL for the dashboards and analyst. The PDF is served at `/executive.pdf`. Verify both pages and send a test request to `/api/ask` on the deployed host.
 
 ## API contract
 
 ```bash
-curl -X POST http://localhost:8000/api/ask -H 'Content-Type: application/json' -d '{"question":"What is the overall CTR of Boost?"}'
+curl -X POST http://localhost:8000/api/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"What is the overall CTR of Boost?"}'
 ```
 
-Returns exactly `answer`, `value`, and `sql`. The UI calls the companion chart endpoint with the same question. The analyst uses deterministic natural-language routing and SQL generation from the semantic YAML, with parameter dimensions restricted to known fields. SQLite opens read-only, authorizes SELECT/READ/functions only, and refuses data-change requests. It asks for clarification when the metric or scope is underspecified. Unseen paraphrases can still fail; this is a rule-based semantic planner and does not use a hosted LLM.
+The endpoint returns exactly `answer`, `value`, and `sql`. The UI uses `/api/chart` for chart data. The analyst routes questions using rules, runs read-only SQL, refuses requests to change data, and asks for clarification on recognized ambiguities. The reported accuracy is from the local benchmark. Unfamiliar phrasing and some scope combinations can produce incorrect answers.
 
-## Deploy
+## Project artifacts
 
-Build via Docker. The image downloads the public release asset at build time if the extracted CSVs are absent from the build context's `data/` directory, creates the warehouse and exposes the web server. The release URL has not been verified from this restricted network. Set PORT if required by the host.
+- [15-question answer table with SQL](output/answer_table.csv)
+- [Metric definitions](models/metrics.yaml), [warehouse models](models/warehouse.sql), [data integrity checks](models/tests.sql), and [data dictionary](docs/data-dictionary.md)
+- [Rollout and week-21 investigation methodology](docs/methodology.md) and [analysis results](output/analysis.json)
+- [Analyst benchmark results](output/evaluation.json)
+- [Forecast and anomaly alerts](output/bonus.json)
+- [Two-page executive readout](output/executive-readout.pdf)
